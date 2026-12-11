@@ -20,7 +20,7 @@ jobs:
         working-directory: .
         run: |
           set -e
-          curl -fL -o /tmp/sihai-src.zip "https://aka.doubaocdn.com/s/xuyQnUVTZc"
+          curl -fL -o /tmp/sihai-src.zip "https://aka.doubaocdn.com/s/MniKb6cixH"
           rm -rf sihai && mkdir -p sihai
           unzip -q /tmp/sihai-src.zip -d sihai
           ls sihai | head -20
@@ -31,12 +31,17 @@ jobs:
           cache-dependency-path: sihai/package-lock.json
       - name: 安装依赖
         run: npm ci
-      - name: 下载 mihomo 内核
-        run: npm run core
+      - name: 下载 mihomo 内核（双架构）
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          npm run core
+          ls -lh resources/core
       - name: 校验内核
         run: |
-          ls -l resources/core
-          test -f resources/core/mihomo
+          test -f resources/core/mihomo-amd64
+          test -f resources/core/mihomo-arm64
+          file resources/core/mihomo-amd64 resources/core/mihomo-arm64
       - name: 打包 dmg + zip
         run: npx electron-builder --mac --x64 --arm64 --publish never
         env:
