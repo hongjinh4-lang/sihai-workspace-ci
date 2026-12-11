@@ -20,7 +20,7 @@ jobs:
         working-directory: .
         run: |
           set -e
-          curl -fL -o /tmp/sihai-src.zip "https://aka.doubaocdn.com/s/4QnwoB1X93"
+          curl -fL -o /tmp/sihai-src.zip "https://aka.doubaocdn.com/s/ABCmyQbtsq"
           rm -rf sihai && mkdir -p sihai
           unzip -q /tmp/sihai-src.zip -d sihai
           ls sihai | head -20
@@ -31,7 +31,7 @@ jobs:
           cache-dependency-path: sihai/package-lock.json
       - name: 安装依赖
         run: npm ci
-      - name: 下载 mihomo 内核（双架构）
+      - name: 下载 mihomo 内核（双架构标准版）
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
