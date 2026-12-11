@@ -1,0 +1,23 @@
+name: cleanup
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  clean:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 删除 Release 与 tag
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete mac-v2.4.0 --yes --delete-tag || true
+          echo '--- 剩余 release ---'
+          gh release list || true
+          echo '--- 剩余 tag ---'
+          git ls-remote --tags https://github.com/${{ github.repository }}.git || true
