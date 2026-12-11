@@ -12,12 +12,25 @@ jobs:
   clean:
     runs-on: ubuntu-latest
     steps:
-      - name: 删除 Release 与 tag
+      - name: 删除全部 release 与 tag
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release delete mac-v2.4.0 --yes --delete-tag || true
-          echo '--- 剩余 release ---'
-          gh release list || true
-          echo '--- 剩余 tag ---'
-          git ls-remote --tags https://github.com/${{ github.repository }}.git || true
+          set -e
+          echo '### before' >> $GITHUB_STEP_SUMMARY
+          gh api "repos/$GITHUB_REPOSITORY/releases" --jq '.[] | "\(.id) \(.tag_name)"' | tee /tmp/before.txt >> $GITHUB_STEP_SUMMARY
+          cat /tmp/before.txt
+          while read -r id tag; do
+            if [ -n "$id" ]; then
+              gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$id"
+              echo "deleted release $id ($tag)" | tee -a $GITHUB_STEP_SUMMARY
+            fi
+          done < /tmp/before.txt
+          echo '### tags' >> $GITHUB_STEP_SUMMARY
+          gh api "repos/$GITHUB_REPOSITORY/tags" --jq '.[].name' | tee -a $GITHUB_STEP_SUMMARY || true
+          for t in $(gh api "repos/$GITHUB_REPOSITORY/tags" --jq '.[].name' || true); do
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/$t" || true
+            echo "deleted tag $t" | tee -a $GITHUB_STEP_SUMMARY
+          done
+          echo '### after' >> $GITHUB_STEP_SUMMARY
+          gh api "repos/$GITHUB_REPOSITORY/releases" --jq 'length' | tee -a $GITHUB_STEP_SUMMARY
