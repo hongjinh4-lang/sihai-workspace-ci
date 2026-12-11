@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   build-mac:
-    runs-on: macos-14
+    runs-on: macos-13
     timeout-minutes: 45
     defaults:
       run:
@@ -48,7 +48,7 @@ jobs:
         with:
           tag_name: mac-v2.4.0
           name: 四海跨运营工作台 v2.4.0 (macOS)
-          body: macOS dmg / zip，x64 与 arm64，ad-hoc 签名，首次打开若被拦请右键打开或执行 xattr -dr com.apple.quarantine
+          body: macOS dmg / zip，x64 与 arm64，ad-hoc 签名。首次打开若被拦，请右键打开，或执行 xattr -dr com.apple.quarantine
           files: |
             sihai/release/*.dmg
             sihai/release/*.zip
