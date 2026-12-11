@@ -20,7 +20,7 @@ jobs:
         working-directory: .
         run: |
           set -e
-          curl -fL -o /tmp/sihai-src.zip "https://aka.doubaocdn.com/s/MniKb6cixH"
+          curl -fL -o /tmp/sihai-src.zip "https://aka.doubaocdn.com/s/4QnwoB1X93"
           rm -rf sihai && mkdir -p sihai
           unzip -q /tmp/sihai-src.zip -d sihai
           ls sihai | head -20
@@ -37,15 +37,32 @@ jobs:
         run: |
           npm run core
           ls -lh resources/core
+          file resources/core/mihomo-amd64 resources/core/mihomo-arm64
       - name: 校验内核
         run: |
           test -f resources/core/mihomo-amd64
           test -f resources/core/mihomo-arm64
-          file resources/core/mihomo-amd64 resources/core/mihomo-arm64
       - name: 打包 dmg + zip
         run: npx electron-builder --mac --x64 --arm64 --publish never
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: 校验包内内核架构
+        run: |
+          python3 - <<'PY'
+          import glob, subprocess
+          found = 0
+          for f in glob.glob('release/**/Contents/Resources/core/mihomo', recursive=True):
+              found += 1
+              out = subprocess.check_output(['file', '-b', f]).decode().strip()
+              print(f, '=>', out)
+              if 'mac-arm64' in f and 'arm64' not in out:
+                  raise SystemExit('arm64 包里放的却是 x86 内核')
+              if 'mac-arm64' not in f and 'x86_64' not in out:
+                  raise SystemExit('x64 包里放的却是 arm64 内核')
+          print('checked', found, 'app(s)')
+          if found < 2:
+              raise SystemExit('只检查到 %d 个 app，预期 2 个' % found)
+          PY
       - name: 产物列表
         run: ls -lh release
       - name: 发布到 Releases
@@ -53,7 +70,7 @@ jobs:
         with:
           tag_name: mac-v2.4.0
           name: 四海跨运营工作台 v2.4.0 (macOS)
-          body: macOS dmg / zip，x64 与 arm64，ad-hoc 签名。首次打开若被拦，请右键打开，或执行 xattr -dr com.apple.quarantine
+          body: macOS dmg / zip，x64 与 arm64 双架构，ad-hoc 签名。首次打开若被拦，请右键打开，或执行 xattr -dr com.apple.quarantine
           files: |
             sihai/release/*.dmg
             sihai/release/*.zip
